@@ -1,22 +1,50 @@
+
 from django.shortcuts import render
-from .models import Product,Catogeory
-from .serializers import ProductSerilizer,CategorySerilizer
+from .models import Product, Catogeory
+from .serializers import ProductSerilizer, CategorySerilizer
 from rest_framework.decorators import api_view
-from rest_framework import status
-from rest_framework.response import  Response
+from rest_framework.response import Response
 
 
-# Create your views here.
-
+# Get all products
 @api_view(['GET'])
-def get_product(request):
-    product=Product.objects.all()
-    serializer=ProductSerilizer(product,many=True)
+def get_products(request):
+    products = Product.objects.all()
+
+    serializer = ProductSerilizer(
+        products,
+        many=True,
+        context={'request': request}
+    )
+
     return Response(serializer.data)
 
 
+# Get all categories
 @api_view(['GET'])
 def get_categories(request):
-    catogeory=Catogeory.objects.all()
-    serializer=CategorySerilizer(catogeory,many=True)
+    categories = Catogeory.objects.all()
+
+    serializer = CategorySerilizer(categories, many=True)
+
     return Response(serializer.data)
+
+
+# Get single product using ID
+@api_view(['GET'])
+def get_product(request, id):
+    try:
+        product = Product.objects.get(id=id)
+
+        serializer = ProductSerilizer(
+            product,
+            context={'request': request}
+        )
+
+        return Response(serializer.data)
+
+    except Product.DoesNotExist:
+        return Response(
+            {'error': 'Product not found'},
+            status=404
+        )
